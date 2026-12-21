@@ -1,2 +1,10 @@
 // TODO: write the schema and model for Driver.
-// See Part 2 (Data models) on the assignment page.
+// See Part 2 (Data models) on the assignment page
+import mongoose from "mongoose";
+import paginate from "mongoose-paginate-v2";
+
+const driverSchema = new mongoose.Schema(
+    {
+        
+    },
+),
