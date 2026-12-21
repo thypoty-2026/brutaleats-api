@@ -14,9 +14,22 @@ const driverSchema = new mongoose.Schema(
             type: String,
             required: true,
             trim: true,
+            unique: true,
+        },
+        vihicle: {
+            type: String,
+            required: true,
+            enum:['motorbike, tuktuk, car'],
+        },
+        isAvailable: {
+            type: Boolean,
+            default: true,
         },
     },
     {
         timestamps: true,
     }
-);
+)
+
+driverSchema.plugin(mongoosePaginate);
+export const driverModel = mongoose.model("Drive", driverSchema);
