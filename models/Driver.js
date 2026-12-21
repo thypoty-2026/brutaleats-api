@@ -16,10 +16,10 @@ const driverSchema = new mongoose.Schema(
             trim: true,
             unique: true,
         },
-        vihicle: {
+        vehicle: {
             type: String,
             required: true,
-            enum:['motorbike, tuktuk, car'],
+            enum:['motorbike', 'tuktuk', 'car'],
         },
         isAvailable: {
             type: Boolean,
