@@ -14,7 +14,7 @@ const restaurantSchema = new mongoose.Schema(
         category:{
             type: String,
             required: true,
-            enum: ['khmer, chinese, fast-food, drinks, other']
+            enum: ['khmer', 'chinese', 'fast-food', 'drinks', 'other'],
         },
         address:{
             type: String,

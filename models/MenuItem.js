@@ -16,7 +16,7 @@ const menuItemSchema = new mongoose.Schema(
         price:{
             type: Number,
             required: true,
-            min: 0.5
+            min: [0.5, "Price must be at least $0.50"],
         },
         restaurant:{
             type: mongoose.Schema.Types.ObjectId,
@@ -36,4 +36,4 @@ const menuItemSchema = new mongoose.Schema(
 
 menuItemSchema.plugin(mongoosePaginate);
 
-export const menuItemModel = mongoose.model("menuItem", menuItemSchema);
+export const menuItemModel = mongoose.model("MenuItem", menuItemSchema);
