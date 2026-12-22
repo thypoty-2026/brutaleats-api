@@ -1,4 +1,6 @@
 // TODO: write the controller functions. See Part 4, endpoints 1-5.
+
+//1. GET /api/restaurants-----> list all restaurants with optional filters, sorting, and pagination
 import restaurant from "../models/Restaurant.js";
 
 const VALID_CATEGORIES = ['khmer', 'chinese', 'fast-food', 'drinks', 'other'];
@@ -61,5 +63,80 @@ export const getRestaurants = async (req, res) => {
         total,
         totalPages: Math.ceil(total / limitNum),
      },
+    });
+};
+
+//2. GET /api/restaurants/:id-----> get a single restaurant by ID
+export const getRestaurantById = async (req, res) => {
+    const restaurant = await Restaurant.findById(req.params.id);
+
+    if (!restaurant) {
+        return res.status(404).json({
+            success: false,
+            error: 'Restaurant not found',
+        });
+    }
+
+    res.json({
+        success: true,
+        data: restaurant,
+    });
+};
+
+//3. POST /api/restaurants-----> create a new restaurant
+export const createRestaurant = async (req, res) => {
+    const { name, category, address, phone, isOpen } = req.body || {};
+
+    const newRestaurant = await Restaurant.create({
+        name,
+        category,
+        address,
+        phone,
+        isOpen,
+    });
+
+    res.status(201).json({
+        success: true,
+        data: newRestaurant,
+    });
+};
+
+//4. PUT /api/restaurants/:id-----> update an existing restaurant by ID
+export const updateRestaurant = async (req, res) => {
+    const { name, category, address, phone, isOpen } = req.body || {};
+
+    const restaurant = await Restaurant.findByIdAndUpdate(
+        req.params.id,
+        { name, category, address, phone, isOpen },
+        { new: true, runValidators: true }
+    );
+
+    if (!restaurant) {
+        return res.status(404).json({
+            success: false,
+            error: 'Restaurant not found',
+        });
+    }
+
+    res.json({
+        success: true,
+        data: restaurant,
+    });
+};
+
+//5. DELETE /api/restaurants/:id-----> delete a restaurant by ID
+export const deleteRestaurant = async (req, res) => {
+    const restaurant = await Restaurant.findByIdAndDelete(req.params.id);
+
+    if (!restaurant) {
+        return res.status(404).json({
+            success: false,
+            error: 'Restaurant not found',
+        });
+    }
+
+    res.json({
+        success: true,
+        message: 'Restaurant deleted successfully',
     });
 };
