@@ -1,1 +1,10 @@
-// TODO: create the router. See Part 8, endpoints 21-25.
+// Router for drivers. See Part 8, endpoints 21-25.
+// Mounted on /api, because the paths start with both /drivers and /orders.
+import { Router } from "express";
+import { getDrivers } from "../controllers/driverController.js";
+
+const router = Router();
+
+router.get("/drivers", getDrivers);
+
+export default router;
