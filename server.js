@@ -3,6 +3,8 @@ import express from 'express';
 import cors from 'cors';
 import mongoose from 'mongoose';
 
+import restaurantRouter from './routes/restaurantRoutes.js';
+
 const app = express();
 const PORT = process.env.PORT || 3000;
 
@@ -10,6 +12,9 @@ const PORT = process.env.PORT || 3000;
 app.use(cors());
 app.use(express.json());
 // TODO: add your logger middleware
+
+// Routes
+app.use('/api/restaurants', restaurantRouter);
 
 // Test route
 app.get('/api/health', (req, res) => {
