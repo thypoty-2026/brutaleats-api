@@ -1,7 +1,32 @@
-// TODO: write the schema and model for Order (and the embedded OrderItem).
-// See Part 2 (Data models) on the assignment page.
 import mongoose from "mongoose";
-import paginate from 'mongoose-paginate-v2';
+import mongoosePaginate from 'mongoose-paginate-v2';
+
+const orderItemSchema = new mongoose.Schema(
+    {
+        menuItem:{
+            type: mongoose.Schema.Types.ObjectId,
+            ref: 'MenuItem',
+            required: true,
+        },
+        name: {
+            type: String,
+            required: true,
+        },
+        price:{
+            type: Number,
+            required: true,
+            min: [0, "Price cannot be negative"],
+        },
+        quantity:{
+            type: Number,
+            required: true,
+            min:[1, "Quantity must be at least 1"],
+        },
+    },
+    {
+        _id: false, // Embedded document: no separate _id
+    },
+);
 
 const orderSchema = new mongoose.Schema(
     {
@@ -19,19 +44,32 @@ const orderSchema = new mongoose.Schema(
             required: true,
         },
         driver: {
-            type: mongoose.Schema.ObjectId,
+            type: mongoose.Schema.Types.ObjectId,
             ref: 'Driver',
+            default: null,
         },
-        item: {
-
-            required: true,
+        items: {
+            type: [orderItemSchema],// Array of embedded OrderItem
+            validate: {
+                validator: (arr) => Array.isArray(arr) && arr.length > 0,
+                message: "Order must have at least one item.",
+            },
         },
-        total:{
+        total: {
             type: Number,
             required: true,
+            min: [0, "Total cannot be negative"],
+        },
+        status:{
+            type: String,
+            enum: ['pending', 'preparing', 'delivered', 'cancelled'],
+            default: 'pending',
         },
     },
-)
+    {
+        timestamps: true,
+    },
+);
 
 orderSchema.plugin(mongoosePaginate);
 export const orderModel = mongoose.model("Order", orderSchema);
