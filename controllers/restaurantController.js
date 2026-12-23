@@ -1,7 +1,7 @@
 // TODO: write the controller functions. See Part 4, endpoints 1-5.
 
 //1. GET /api/restaurants-----> list all restaurants with optional filters, sorting, and pagination
-import restaurant from "../models/Restaurant.js";
+import {restaurantModel} from "../models/Restaurant.js";
 
 const VALID_CATEGORIES = ['khmer', 'chinese', 'fast-food', 'drinks', 'other'];
 const VALID_SORT = ['name', '-name', 'rating', '-rating', 'createdAt', '-createdAt'];
@@ -68,7 +68,7 @@ export const getRestaurants = async (req, res) => {
 
 //2. GET /api/restaurants/:id-----> get a single restaurant by ID
 export const getRestaurantById = async (req, res) => {
-    const restaurant = await Restaurant.findById(req.params.id);
+    const restaurant = await restaurant.findById(req.params.id);
 
     if (!restaurant) {
         return res.status(404).json({
