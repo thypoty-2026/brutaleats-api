@@ -4,6 +4,7 @@ import cors from 'cors';
 import mongoose from 'mongoose';
 
 import restaurantRouter from './routes/restaurantRoutes.js';
+import menuItemRouter from './routes/menuItemRoutes.js';
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -15,6 +16,7 @@ app.use(express.json());
 
 // Routes
 app.use('/api/restaurants', restaurantRouter);
+app.use('/api/menu-items', menuItemRouter);
 
 // Test route
 app.get('/api/health', (req, res) => {
