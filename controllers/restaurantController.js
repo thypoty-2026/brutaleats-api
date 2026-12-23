@@ -87,7 +87,7 @@ export const getRestaurantById = async (req, res) => {
 export const createRestaurant = async (req, res) => {
     const { name, category, address, phone, isOpen } = req.body || {};
 
-    const newRestaurant = await Restaurant.create({
+    const newRestaurant = await restaurantModel.create({
         name,
         category,
         address,
@@ -105,7 +105,7 @@ export const createRestaurant = async (req, res) => {
 export const updateRestaurant = async (req, res) => {
     const { name, category, address, phone, isOpen } = req.body || {};
 
-    const restaurant = await Restaurant.findByIdAndUpdate(
+    const restaurant = await restaurantModel.findByIdAndUpdate(
         req.params.id,
         { name, category, address, phone, isOpen },
         { new: true, runValidators: true }
@@ -126,7 +126,7 @@ export const updateRestaurant = async (req, res) => {
 
 //5. DELETE /api/restaurants/:id-----> delete a restaurant by ID
 export const deleteRestaurant = async (req, res) => {
-    const restaurant = await Restaurant.findByIdAndDelete(req.params.id);
+    const restaurant = await restaurantModel.findByIdAndDelete(req.params.id);
 
     if (!restaurant) {
         return res.status(404).json({
