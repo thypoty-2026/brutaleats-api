@@ -1,7 +1,6 @@
 // TODO: write the controller functions. See Part 4, endpoints 1-5.
 
 //1. GET /api/restaurants-----> list all restaurants with optional filters, sorting, and pagination
-import mongoose from "mongoose";
 import {restaurantModel} from "../models/Restaurant.js";
 
 const VALID_CATEGORIES = ['khmer', 'chinese', 'fast-food', 'drinks', 'other'];
@@ -50,37 +49,32 @@ export const getRestaurants = async (req, res) => {
 
     //4. Query the database
     const [restaurants, total] = await Promise.all([
-        restaurantModel.find(filter).sort(sortOption).skip(skip).limit(limitNum),
-        restaurantModel.countDocuments(filter)
+        restaurant.find(filter).sort(sortOption).skip(skip).limit(limitNum),
+        restaurant.countDocuments(filter)
     ]);
 
-    //5. Return standard response shape
-    res.json({
+   //5. Return standard response shape
+   res.json({
         success: true,
         data: restaurants,
-        pagination: {
-            page: pageNum,
-            limit: limitNum,
-            total,
-            totalPages: Math.ceil(total / limitNum),
-            hasNextPage: pageNum * limitNum < total,
-            hasPrevPage: pageNum > 1,
-        },
+     pagination: {
+        page: pageNum,
+        limit: limitNum,
+        total,
+        totalPages: Math.ceil(total / limitNum),
+     },
     });
 };
 
-const sendError = (res, status, error) => res.status(status).json({ success: false, error });
-
 //2. GET /api/restaurants/:id-----> get a single restaurant by ID
 export const getRestaurantById = async (req, res) => {
-    if (!mongoose.isValidObjectId(req.params.id)) {
-        return sendError(res, 400, 'Invalid restaurant id.');
-    }
-
-    const restaurant = await restaurantModel.findById(req.params.id);
+    const restaurant = await restaurant.findById(req.params.id);
 
     if (!restaurant) {
-        return sendError(res, 404, 'Restaurant not found');
+        return res.status(404).json({
+            success: false,
+            error: 'Restaurant not found',
+        });
     }
 
     res.json({
@@ -91,16 +85,15 @@ export const getRestaurantById = async (req, res) => {
 
 //3. POST /api/restaurants-----> create a new restaurant
 export const createRestaurant = async (req, res) => {
-    // rating is not taken from the body: it always starts at 0
     const { name, category, address, phone, isOpen } = req.body || {};
-    const newRestaurant = new restaurantModel({ name, category, address, phone, isOpen });
 
-    const validationError = await newRestaurant.validate().catch((error) => error);
-    if (validationError) {
-        return sendError(res, 400, validationError.message);
-    }
-
-    await newRestaurant.save();
+    const newRestaurant = await restaurantModel.create({
+        name,
+        category,
+        address,
+        phone,
+        isOpen,
+    });
 
     res.status(201).json({
         success: true,
@@ -108,29 +101,22 @@ export const createRestaurant = async (req, res) => {
     });
 };
 
-//4. PUT /api/restaurants/:id-----> replace an existing restaurant by ID
+//4. PUT /api/restaurants/:id-----> update an existing restaurant by ID
 export const updateRestaurant = async (req, res) => {
-    if (!mongoose.isValidObjectId(req.params.id)) {
-        return sendError(res, 400, 'Invalid restaurant id.');
-    }
+    const { name, category, address, phone, isOpen } = req.body || {};
 
-    const restaurant = await restaurantModel.findById(req.params.id);
+    const restaurant = await restaurantModel.findByIdAndUpdate(
+        req.params.id,
+        { name, category, address, phone, isOpen },
+        { new: true, runValidators: true }
+    );
 
     if (!restaurant) {
-        return sendError(res, 404, 'Restaurant not found');
+        return res.status(404).json({
+            success: false,
+            error: 'Restaurant not found',
+        });
     }
-
-    // PUT replaces every field the client owns: a missing required field is an error,
-    // a missing optional field goes back to its default. rating is kept.
-    const { name, category, address, phone, isOpen = true } = req.body || {};
-    restaurant.set({ name, category, address, phone, isOpen });
-
-    const validationError = await restaurant.validate().catch((error) => error);
-    if (validationError) {
-        return sendError(res, 400, validationError.message);
-    }
-
-    await restaurant.save();
 
     res.json({
         success: true,
@@ -140,14 +126,13 @@ export const updateRestaurant = async (req, res) => {
 
 //5. DELETE /api/restaurants/:id-----> delete a restaurant by ID
 export const deleteRestaurant = async (req, res) => {
-    if (!mongoose.isValidObjectId(req.params.id)) {
-        return sendError(res, 400, 'Invalid restaurant id.');
-    }
-
     const restaurant = await restaurantModel.findByIdAndDelete(req.params.id);
 
     if (!restaurant) {
-        return sendError(res, 404, 'Restaurant not found');
+        return res.status(404).json({
+            success: false,
+            error: 'Restaurant not found',
+        });
     }
 
     res.json({

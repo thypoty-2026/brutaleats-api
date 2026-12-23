@@ -5,9 +5,6 @@ import mongoose from 'mongoose';
 
 import restaurantRouter from './routes/restaurantRoutes.js';
 import menuItemRouter from './routes/menuItemRoutes.js';
-import orderRouter from './routes/orderRoutes.js';
-import reviewRouter from './routes/reviewRoutes.js';
-import driverRouter from './routes/driverRoutes.js';
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -20,9 +17,6 @@ app.use(express.json());
 // Routes
 app.use('/api/restaurants', restaurantRouter);
 app.use('/api/menu-items', menuItemRouter);
-app.use('/api/orders', orderRouter);
-app.use('/api', reviewRouter);
-app.use('/api', driverRouter);
 
 // Test route
 app.get('/api/health', (req, res) => {
