@@ -1,13 +1,30 @@
 // Controller functions for restaurants. See Part 4, endpoints 1-5.
-// Request input is already checked by the validators in middleware/validators.js.
+// Request input is already checked by the validators in middleware/validators.ts.
 
 //1. GET /api/restaurants-----> list all restaurants with optional filters, sorting, and pagination
-import {restaurantModel} from "../models/Restaurant.js";
-import { validatedBody, validatedQuery } from "../middleware/validators.js";
+import {restaurantModel} from "../models/Restaurant.ts";
+import { validatedBody, validatedQuery } from "../middleware/validators.ts";
+import type { ListQuery } from "../middleware/validators.ts";
+import type { Request, Response } from "express";
 
-export const getRestaurants = async (req, res) => {
+type Category = 'khmer' | 'chinese' | 'fast-food' | 'drinks' | 'other';
+type RestaurantQuery = ListQuery & { category?: Category; isOpen?: boolean };
+
+interface RestaurantInput {
+    name: string;
+    category: Category;
+    address: string;
+    phone?: string | null;
+    isOpen?: boolean;
+}
+
+const sendError = (res: Response, status: number, error: string): void => {
+    res.status(status).json({ success: false, error });
+};
+
+export const getRestaurants = async (req: Request, res: Response) => {
     // filter holds only the fields that were sent: category and isOpen
-    const { sort, page, limit, ...filter } = validatedQuery(req);
+    const { sort, page, limit, ...filter } = validatedQuery<RestaurantQuery>(req);
     const skip = (page - 1) * limit;
 
     //1. Query the database
@@ -30,14 +47,11 @@ export const getRestaurants = async (req, res) => {
 };
 
 //2. GET /api/restaurants/:id-----> get a single restaurant by ID
-export const getRestaurantById = async (req, res) => {
+export const getRestaurantById = async (req: Request<{ id: string }>, res: Response) => {
     const restaurant = await restaurantModel.findById(req.params.id);
 
     if (!restaurant) {
-        return res.status(404).json({
-            success: false,
-            error: 'Restaurant not found',
-        });
+        return sendError(res, 404, 'Restaurant not found');
     }
 
     res.json({
@@ -47,8 +61,8 @@ export const getRestaurantById = async (req, res) => {
 };
 
 //3. POST /api/restaurants-----> create a new restaurant
-export const createRestaurant = async (req, res) => {
-    const newRestaurant = await restaurantModel.create(validatedBody(req));
+export const createRestaurant = async (req: Request, res: Response) => {
+    const newRestaurant = await restaurantModel.create(validatedBody<RestaurantInput>(req));
 
     res.status(201).json({
         success: true,
@@ -57,8 +71,8 @@ export const createRestaurant = async (req, res) => {
 };
 
 //4. PUT /api/restaurants/:id-----> update an existing restaurant by ID
-export const updateRestaurant = async (req, res) => {
-    const { name, category, address, phone, isOpen } = validatedBody(req);
+export const updateRestaurant = async (req: Request<{ id: string }>, res: Response) => {
+    const { name, category, address, phone, isOpen } = validatedBody<RestaurantInput>(req);
 
     const restaurant = await restaurantModel.findByIdAndUpdate(
         req.params.id,
@@ -67,10 +81,7 @@ export const updateRestaurant = async (req, res) => {
     );
 
     if (!restaurant) {
-        return res.status(404).json({
-            success: false,
-            error: 'Restaurant not found',
-        });
+        return sendError(res, 404, 'Restaurant not found');
     }
 
     res.json({
@@ -80,14 +91,11 @@ export const updateRestaurant = async (req, res) => {
 };
 
 //5. DELETE /api/restaurants/:id-----> delete a restaurant by ID
-export const deleteRestaurant = async (req, res) => {
+export const deleteRestaurant = async (req: Request<{ id: string }>, res: Response) => {
     const restaurant = await restaurantModel.findByIdAndDelete(req.params.id);
 
     if (!restaurant) {
-        return res.status(404).json({
-            success: false,
-            error: 'Restaurant not found',
-        });
+        return sendError(res, 404, 'Restaurant not found');
     }
 
     res.json({
