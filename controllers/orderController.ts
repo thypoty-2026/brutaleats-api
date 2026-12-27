@@ -86,7 +86,14 @@ export const getOrders = async (req: Request, res: Response) => {
     const skip = (page - 1) * limit;
 
     const [orders, total] = await Promise.all([
-        orderModel.find(filter).sort(sort).skip(skip).limit(limit),
+        // Send the names with the list, so the app does not ask for each one
+        orderModel
+            .find(filter)
+            .sort(sort)
+            .skip(skip)
+            .limit(limit)
+            .populate('restaurant', 'name')
+            .populate('driver', 'name phone'),
         orderModel.countDocuments(filter),
     ]);
 
