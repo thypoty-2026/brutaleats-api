@@ -88,3 +88,17 @@ export const updateDriver = async (req: Request<{ id: string }>, res: Response) 
 
     res.json({ success: true, data: driver });
 };
+
+//24. DELETE /api/drivers/:id-----> delete a driver
+export const deleteDriver = async (req: Request<{ id: string }>, res: Response) => {
+    if (await hasActiveOrder(req.params.id)) {
+        return sendError(res, 400, 'Driver has an active order and cannot be deleted.');
+    }
+
+    const driver = await driverModel.findByIdAndDelete(req.params.id);
+    if (!driver) {
+        return sendError(res, 404, 'Driver not found');
+    }
+
+    res.json({ success: true, message: 'Driver deleted successfully' });
+};

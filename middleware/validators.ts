@@ -189,6 +189,8 @@ const driverBody = ({ partial }: { partial: boolean }) => {
     ];
 };
 
+export const validateDriverId = [idParam('Invalid driver id.'), validate];
+
 export const validateCreateDriver = [...driverBody({ partial: false }), validate];
 
 export const validateUpdateDriver = [idParam('Invalid driver id.'), ...driverBody({ partial: true }), validate];
