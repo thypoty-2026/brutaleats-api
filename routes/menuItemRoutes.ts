@@ -7,13 +7,13 @@ import {
     createMenuItem,
     updateMenuItem,
     deleteMenuItem,
-} from "../controllers/menuItemController.js";
+} from "../controllers/menuItemController.ts";
 import {
     validateGetMenuItems,
     validateMenuItemId,
     validateCreateMenuItem,
     validateUpdateMenuItem,
-} from "../middleware/validators.js";
+} from "../middleware/validators.ts";
 
 const router = Router();
 

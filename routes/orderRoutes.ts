@@ -1,5 +1,5 @@
 // Router for orders. See Part 6, endpoints 11-15.
-// Mounted on /api/orders. Endpoint 25 (give an order to a driver) belongs to driverRoutes.js.
+// Mounted on /api/orders. Endpoint 25 (give an order to a driver) belongs to driverRoutes.ts.
 import { Router } from "express";
 import {
     getOrders,
@@ -7,13 +7,13 @@ import {
     createOrder,
     updateOrderStatus,
     deleteOrder,
-} from "../controllers/orderController.js";
+} from "../controllers/orderController.ts";
 import {
     validateGetOrders,
     validateOrderId,
     validateCreateOrder,
     validateUpdateOrderStatus,
-} from "../middleware/validators.js";
+} from "../middleware/validators.ts";
 
 const router = Router();
 

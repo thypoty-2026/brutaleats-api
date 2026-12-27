@@ -7,13 +7,13 @@ import {
     createReview,
     updateReview,
     deleteReview,
-} from "../controllers/reviewController.js";
+} from "../controllers/reviewController.ts";
 import {
     validateGetReviews,
     validateReviewId,
     validateCreateReview,
     validateUpdateReview,
-} from "../middleware/validators.js";
+} from "../middleware/validators.ts";
 
 const router = Router();
 

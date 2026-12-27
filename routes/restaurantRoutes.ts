@@ -5,13 +5,13 @@ import {
     createRestaurant,
     updateRestaurant,
     deleteRestaurant,
-} from "../controllers/restaurantController.js";
+} from "../controllers/restaurantController.ts";
 import {
     validateGetRestaurants,
     validateRestaurantId,
     validateCreateRestaurant,
     validateUpdateRestaurant,
-} from "../middleware/validators.js";
+} from "../middleware/validators.ts";
 
 const router = Router();
 
