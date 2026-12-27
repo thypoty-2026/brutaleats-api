@@ -1,6 +1,8 @@
 import mongoose from "mongoose";
 import mongoosePaginate from 'mongoose-paginate-v2';
 
+export type OrderStatus = 'pending' | 'preparing' | 'delivered' | 'cancelled';
+
 const orderItemSchema = new mongoose.Schema(
     {
         menuItem:{
@@ -51,7 +53,7 @@ const orderSchema = new mongoose.Schema(
         items: {
             type: [orderItemSchema],// Array of embedded OrderItem
             validate: {
-                validator: (arr) => Array.isArray(arr) && arr.length > 0,
+                validator: (arr: unknown[]) => Array.isArray(arr) && arr.length > 0,
                 message: "Order must have at least one item.",
             },
         },
