@@ -4,9 +4,10 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "nodemon server.js",
-    "start": "node server.js",
-    "seed": "node seed/seed.js"
+    "dev": "nodemon --ext ts,json --exec tsx server.ts",
+    "start": "tsx server.ts",
+    "seed": "tsx seed/seed.ts",
+    "typecheck": "tsc"
   },
   "engines": {
     "node": ">=20.19"
@@ -15,10 +16,16 @@
     "cors": "^2.8.6",
     "dotenv": "^18.0.10",
     "express": "^5.3.0",
+    "express-validator": "^7.3.2",
     "mongoose": "^9.13.2",
-    "mongoose-paginate-v2": "^1.9.5"
+    "mongoose-paginate-v2": "^1.9.5",
+    "tsx": "^4.23.16"
   },
   "devDependencies": {
-    "nodemon": "^3.1.14"
+    "@types/cors": "^2.8.19",
+    "@types/express": "^5.0.6",
+    "@types/node": "^22.20.8",
+    "nodemon": "^3.1.14",
+    "typescript": "^7.1.2"
   }
 }
