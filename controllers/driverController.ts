@@ -1,11 +1,15 @@
 // Controller functions for drivers. See Part 8, endpoints 21-25.
-import { driverModel } from "../models/Driver.js";
-import { validatedQuery } from "../middleware/validators.js";
+import { driverModel } from "../models/Driver.ts";
+import { validatedQuery } from "../middleware/validators.ts";
+import type { ListQuery } from "../middleware/validators.ts";
+import type { Request, Response } from "express";
+
+type DriverQuery = ListQuery & { isAvailable?: boolean; vehicle?: 'motorbike' | 'tuktuk' | 'car' };
 
 //21. GET /api/drivers-----> list drivers with optional filters, sorting, and pagination
-export const getDrivers = async (req, res) => {
+export const getDrivers = async (req: Request, res: Response) => {
     // filter holds only the fields that were sent: isAvailable and vehicle
-    const { sort, page, limit, ...filter } = validatedQuery(req);
+    const { sort, page, limit, ...filter } = validatedQuery<DriverQuery>(req);
     const skip = (page - 1) * limit;
 
     //1. Query the database

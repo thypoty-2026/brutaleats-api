@@ -1,31 +1,45 @@
 // Controller functions for orders. See Part 6, endpoints 11-15.
-// Request input is already checked by the validators in middleware/validators.js.
-import { orderModel } from "../models/Order.js";
-import { restaurantModel } from "../models/Restaurant.js";
-import { menuItemModel } from "../models/MenuItem.js";
-import { driverModel } from "../models/Driver.js";
-import { validatedBody, validatedQuery } from "../middleware/validators.js";
+// Request input is already checked by the validators in middleware/validators.ts.
+import { orderModel, type OrderStatus } from "../models/Order.ts";
+import { restaurantModel } from "../models/Restaurant.ts";
+import { menuItemModel } from "../models/MenuItem.ts";
+import { driverModel } from "../models/Driver.ts";
+import { validatedBody, validatedQuery } from "../middleware/validators.ts";
+import type { ListQuery } from "../middleware/validators.ts";
+import type { Request, Response } from "express";
+import type { Types } from "mongoose";
+
+type OrderQuery = ListQuery & { status?: OrderStatus };
+
+interface OrderInput {
+    customerName: string;
+    customerPhone: string;
+    restaurant: string;
+    items: { menuItem: string; quantity: number }[];
+}
 
 // Which statuses an order can move to from its current status
-const NEXT_STATUSES = {
+const NEXT_STATUSES: Record<OrderStatus, readonly OrderStatus[]> = {
     pending: ['preparing', 'cancelled'],
     preparing: ['delivered', 'cancelled'],
     delivered: [],
     cancelled: [],
 };
 
-const sendError = (res, status, error) => res.status(status).json({ success: false, error });
+const sendError = (res: Response, status: number, error: string): void => {
+    res.status(status).json({ success: false, error });
+};
 
 // A driver becomes available again when their order is finished or deleted
-const freeDriver = async (driverId) => {
+const freeDriver = async (driverId?: Types.ObjectId | null) => {
     if (driverId) {
         await driverModel.findByIdAndUpdate(driverId, { isAvailable: true });
     }
 };
 
 //11. POST /api/orders-----> place an order
-export const createOrder = async (req, res) => {
-    const { customerName, customerPhone, restaurant, items } = validatedBody(req);
+export const createOrder = async (req: Request, res: Response) => {
+    const { customerName, customerPhone, restaurant, items } = validatedBody<OrderInput>(req);
 
     const foundRestaurant = await restaurantModel.findById(restaurant);
     if (!foundRestaurant) {
@@ -66,9 +80,9 @@ export const createOrder = async (req, res) => {
 };
 
 //12. GET /api/orders-----> list orders with optional status filter, sorting, and pagination
-export const getOrders = async (req, res) => {
+export const getOrders = async (req: Request, res: Response) => {
     // filter holds status, if it was sent
-    const { sort, page, limit, ...filter } = validatedQuery(req);
+    const { sort, page, limit, ...filter } = validatedQuery<OrderQuery>(req);
     const skip = (page - 1) * limit;
 
     const [orders, total] = await Promise.all([
@@ -91,7 +105,7 @@ export const getOrders = async (req, res) => {
 };
 
 //13. GET /api/orders/:id-----> get a single order by ID
-export const getOrderById = async (req, res) => {
+export const getOrderById = async (req: Request<{ id: string }>, res: Response) => {
     const order = await orderModel
         .findById(req.params.id)
         .populate('restaurant', 'name')
@@ -105,8 +119,8 @@ export const getOrderById = async (req, res) => {
 };
 
 //14. PATCH /api/orders/:id/status-----> change the order status
-export const updateOrderStatus = async (req, res) => {
-    const { status } = validatedBody(req);
+export const updateOrderStatus = async (req: Request<{ id: string }>, res: Response) => {
+    const { status } = validatedBody<{ status: OrderStatus }>(req);
 
     const order = await orderModel.findById(req.params.id);
     if (!order) {
@@ -127,7 +141,7 @@ export const updateOrderStatus = async (req, res) => {
 };
 
 //15. DELETE /api/orders/:id-----> delete an order
-export const deleteOrder = async (req, res) => {
+export const deleteOrder = async (req: Request<{ id: string }>, res: Response) => {
     const order = await orderModel.findByIdAndDelete(req.params.id);
     if (!order) {
         return sendError(res, 404, 'Order not found');
