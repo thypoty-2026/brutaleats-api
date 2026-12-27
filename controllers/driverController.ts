@@ -102,3 +102,48 @@ export const deleteDriver = async (req: Request<{ id: string }>, res: Response) 
 
     res.json({ success: true, message: 'Driver deleted successfully' });
 };
+
+//25. PATCH /api/orders/:id/driver-----> give an order to a driver
+export const assignDriver = async (req: Request<{ id: string }>, res: Response) => {
+    const { driver: driverId } = validatedBody<{ driver: string }>(req);
+
+    const order = await orderModel.findById(req.params.id);
+    if (!order) {
+        return sendError(res, 404, 'Order not found');
+    }
+    if (!ACTIVE_STATUSES.includes(order.status)) {
+        return sendError(res, 400, `Cannot assign a driver to a ${order.status} order.`);
+    }
+    if (order.driver) {
+        return sendError(res, 400, 'Order already has a driver.');
+    }
+    if (!(await driverModel.exists({ _id: driverId }))) {
+        return sendError(res, 404, 'Driver not found');
+    }
+
+    // Check and mark the driver busy in one step, so two orders cannot take the same driver
+    const driver = await driverModel.findOneAndUpdate(
+        { _id: driverId, isAvailable: true },
+        { isAvailable: false },
+    );
+    if (!driver) {
+        return sendError(res, 400, 'Driver is not available.');
+    }
+
+    // The order may have changed since it was read above
+    const updated = await orderModel
+        .findOneAndUpdate(
+            { _id: order._id, driver: null, status: { $in: ACTIVE_STATUSES } },
+            { driver: driver._id },
+            { returnDocument: 'after' },
+        )
+        .populate('restaurant', 'name')
+        .populate('driver', 'name phone');
+
+    if (!updated) {
+        await driverModel.findByIdAndUpdate(driver._id, { isAvailable: true });
+        return sendError(res, 400, 'Order changed. Please try again.');
+    }
+
+    res.json({ success: true, data: updated });
+};

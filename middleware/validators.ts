@@ -195,6 +195,14 @@ export const validateCreateDriver = [...driverBody({ partial: false }), validate
 
 export const validateUpdateDriver = [idParam('Invalid driver id.'), ...driverBody({ partial: true }), validate];
 
+export const validateAssignDriver = [
+    idParam('Invalid order id.'),
+    body('driver', 'Invalid driver id.')
+        .isString().bail()
+        .isMongoId(),
+    validate,
+];
+
 // Orders
 const statusMessage = `Invalid status. Valid statuses are: ${ORDER_STATUSES.join(', ')}`;
 

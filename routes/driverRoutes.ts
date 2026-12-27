@@ -6,12 +6,14 @@ import {
     createDriver,
     updateDriver,
     deleteDriver,
+    assignDriver,
 } from "../controllers/driverController.ts";
 import {
     validateGetDrivers,
     validateDriverId,
     validateCreateDriver,
     validateUpdateDriver,
+    validateAssignDriver,
 } from "../middleware/validators.ts";
 
 const router = Router();
@@ -20,5 +22,6 @@ router.get("/drivers", validateGetDrivers, getDrivers);
 router.post("/drivers", validateCreateDriver, createDriver);
 router.patch("/drivers/:id", validateUpdateDriver, updateDriver);
 router.delete("/drivers/:id", validateDriverId, deleteDriver);
+router.patch("/orders/:id/driver", validateAssignDriver, assignDriver);
 
 export default router;
