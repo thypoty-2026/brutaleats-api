@@ -3,11 +3,11 @@ import express from 'express';
 import cors from 'cors';
 import mongoose from 'mongoose';
 
-import restaurantRouter from './routes/restaurantRoutes.js';
-import menuItemRouter from './routes/menuItemRoutes.js';
-import driverRouter from './routes/driverRoutes.js';
-import orderRouter from './routes/orderRoutes.js';
-import reviewRouter from './routes/reviewRoutes.js';
+import restaurantRouter from './routes/restaurantRoutes.ts';
+import menuItemRouter from './routes/menuItemRoutes.ts';
+import driverRouter from './routes/driverRoutes.ts';
+import orderRouter from './routes/orderRoutes.ts';
+import reviewRouter from './routes/reviewRoutes.ts';
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -35,10 +35,12 @@ app.get('/api/health', (req, res) => {
 
 // Connect to MongoDB, then start the server
 try {
-  await mongoose.connect(process.env.MONGODB_URI);
+  const uri = process.env.MONGODB_URI;
+  if (!uri) throw new Error('MONGODB_URI is missing. Copy .env.example to .env first.');
+  await mongoose.connect(uri);
   console.log('MongoDB connected');
   app.listen(PORT, () => console.log(`Server: http://localhost:${PORT}`));
 } catch (error) {
-  console.error('MongoDB connection failed:', error.message);
+  console.error('MongoDB connection failed:', (error as Error).message);
   process.exit(1);
 }

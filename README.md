@@ -9,6 +9,8 @@
 5. Start the server: `npm run dev`
 6. Open http://localhost:3000/api/health
 
+The code is TypeScript and runs with `tsx`. Check the types with `npm run typecheck`.
+
 `npm run seed` deletes all data in the five collections, then adds the sample data again.
 
 ## Postman

@@ -4,8 +4,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "nodemon --ext js,ts,json --exec tsx server.js",
-    "start": "tsx server.js",
+    "dev": "nodemon --ext ts,json --exec tsx server.ts",
+    "start": "tsx server.ts",
     "seed": "tsx seed/seed.ts",
     "typecheck": "tsc"
   },
