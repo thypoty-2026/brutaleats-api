@@ -4,15 +4,18 @@ import { Router } from "express";
 import {
     getDrivers,
     createDriver,
+    updateDriver,
 } from "../controllers/driverController.ts";
 import {
     validateGetDrivers,
     validateCreateDriver,
+    validateUpdateDriver,
 } from "../middleware/validators.ts";
 
 const router = Router();
 
 router.get("/drivers", validateGetDrivers, getDrivers);
 router.post("/drivers", validateCreateDriver, createDriver);
+router.patch("/drivers/:id", validateUpdateDriver, updateDriver);
 
 export default router;

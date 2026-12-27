@@ -191,6 +191,8 @@ const driverBody = ({ partial }: { partial: boolean }) => {
 
 export const validateCreateDriver = [...driverBody({ partial: false }), validate];
 
+export const validateUpdateDriver = [idParam('Invalid driver id.'), ...driverBody({ partial: true }), validate];
+
 // Orders
 const statusMessage = `Invalid status. Valid statuses are: ${ORDER_STATUSES.join(', ')}`;
 
