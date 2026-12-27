@@ -2,6 +2,15 @@
 // Each export is a list of ValidationChains, ending with the middleware that sends the 400 response.
 // Controllers read the checked and converted input with validatedBody() and validatedQuery().
 import { body, param, query, matchedData, validationResult } from "express-validator";
+import type { Location, ValidationChain } from "express-validator";
+import type { Request, RequestHandler } from "express";
+
+// Every list endpoint gets these from the query validators
+export interface ListQuery {
+    sort: string;
+    page: number;
+    limit: number;
+}
 
 const CATEGORIES = ['khmer', 'chinese', 'fast-food', 'drinks', 'other'];
 const VEHICLES = ['motorbike', 'tuktuk', 'car'];
@@ -13,11 +22,12 @@ const ORDER_SORT = ['total', '-total', 'createdAt', '-createdAt'];
 const REVIEW_SORT = ['rating', '-rating', 'createdAt', '-createdAt'];
 
 // Stop at the first error and answer with the standard error shape
-const validate = (req, res, next) => {
+const validate: RequestHandler = (req, res, next) => {
     const errors = validationResult(req);
 
     if (!errors.isEmpty()) {
-        return res.status(400).json({ success: false, error: errors.array()[0].msg });
+        res.status(400).json({ success: false, error: errors.array()[0].msg });
+        return;
     }
 
     next();
@@ -25,31 +35,31 @@ const validate = (req, res, next) => {
 
 // Only the fields listed in the chains are returned, so extra input is ignored.
 // includeOptionals keeps a null that the client sent, for example to clear a comment.
-const validatedData = (req, location) => {
+const validatedData = <T>(req: Request, location: Location): T => {
     const data = matchedData(req, { locations: [location], includeOptionals: true });
-    return Object.fromEntries(Object.entries(data).filter(([, value]) => value !== undefined));
+    return Object.fromEntries(Object.entries(data).filter(([, value]) => value !== undefined)) as T;
 };
 
-export const validatedBody = (req) => validatedData(req, 'body');
-export const validatedQuery = (req) => validatedData(req, 'query');
+export const validatedBody = <T>(req: Request) => validatedData<T>(req, 'body');
+export const validatedQuery = <T>(req: Request) => validatedData<T>(req, 'query');
 
 // Rules used by more than one endpoint.
 // isString() comes first so that repeated query values (?sort=a&sort=b) are rejected.
-const booleanQuery = (field) =>
+const booleanQuery = (field: string) =>
     query(field, `${field} must be either "true" or "false".`)
         .optional()
         .isString().bail()
         .isIn(['true', 'false'])
         .toBoolean(true);
 
-const choiceQuery = (field, choices, message) =>
+const choiceQuery = (field: string, choices: readonly string[], message: string) =>
     query(field, message)
         .optional()
         .isString().bail()
         .isIn(choices);
 
 // Returns two chains: check the sort option, then fill in the default (newest first)
-const sortQuery = (choices) => [
+const sortQuery = (choices: readonly string[]) => [
     choiceQuery('sort', choices, `Invalid sort option. Valid sort options are: ${choices.join(', ')}`),
     query('sort').default('-createdAt'),
 ];
@@ -60,10 +70,10 @@ const paginationQuery = () => [
     query('limit').customSanitizer((value) => Math.max(1, Math.min(100, parseInt(value, 10) || 10))),
 ];
 
-const idParam = (message) => param('id', message).isMongoId();
+const idParam = (message: string) => param('id', message).isMongoId();
 
 // Without the isArray() check, a list such as [true] would pass
-const booleanBody = (field) =>
+const booleanBody = (field: string) =>
     body(field, `${field} must be either true or false.`)
         .optional()
         .not().isArray().bail()
@@ -117,8 +127,8 @@ export const validateGetMenuItems = [
 ];
 
 // PATCH uses the same rules as POST, but every field is optional
-const menuItemBody = ({ partial }) => {
-    const required = (chain) => (partial ? chain.optional() : chain);
+const menuItemBody = ({ partial }: { partial: boolean }) => {
+    const required = (chain: ValidationChain) => (partial ? chain.optional() : chain);
 
     return [
         required(body('name', 'name is required.'))
@@ -199,8 +209,8 @@ export const validateUpdateOrderStatus = [
 
 // Reviews
 // PATCH uses the same rules as POST, but every field is optional
-const reviewBody = ({ partial }) => {
-    const required = (chain) => (partial ? chain.optional() : chain);
+const reviewBody = ({ partial }: { partial: boolean }) => {
+    const required = (chain: ValidationChain) => (partial ? chain.optional() : chain);
 
     return [
         required(body('customerName', 'customerName is required.'))
