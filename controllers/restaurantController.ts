@@ -8,7 +8,7 @@ import type { ListQuery } from "../middleware/validators.ts";
 import type { Request, Response } from "express";
 
 type Category = 'khmer' | 'chinese' | 'fast-food' | 'drinks' | 'other';
-type RestaurantQuery = ListQuery & { category?: Category; isOpen?: boolean };
+type RestaurantQuery = ListQuery & { search?: string; category?: Category; isOpen?: boolean };
 
 interface RestaurantInput {
     name: string;
@@ -22,10 +22,18 @@ const sendError = (res: Response, status: number, error: string): void => {
     res.status(status).json({ success: false, error });
 };
 
+// Treat characters such as ( or * in the search text as plain text, not as regex syntax
+const escapeRegex = (text: string): string => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
 export const getRestaurants = async (req: Request, res: Response) => {
-    // filter holds only the fields that were sent: category and isOpen
-    const { sort, page, limit, ...filter } = validatedQuery<RestaurantQuery>(req);
+    // fields holds only the filters that were sent: category and isOpen
+    const { sort, page, limit, search, ...fields } = validatedQuery<RestaurantQuery>(req);
     const skip = (page - 1) * limit;
+
+    // search matches any part of the name, ignoring upper and lower case
+    const filter = search
+        ? { ...fields, name: { $regex: escapeRegex(search), $options: 'i' } }
+        : fields;
 
     //1. Query the database
     const [restaurants, total] = await Promise.all([

@@ -101,6 +101,10 @@ const restaurantBody = [
 
 // Restaurants
 export const validateGetRestaurants = [
+    query('search', 'search must be text.')
+        .optional()
+        .isString().bail()
+        .trim(),
     choiceQuery('category', CATEGORIES, `Invalid category. Valid categories are: ${CATEGORIES.join(', ')}`),
     booleanQuery('isOpen'),
     ...sortQuery(RESTAURANT_SORT),
