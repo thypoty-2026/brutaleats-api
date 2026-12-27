@@ -2,9 +2,10 @@
 // Mounted on /api, because the paths start with both /drivers and /orders.
 import { Router } from "express";
 import { getDrivers } from "../controllers/driverController.js";
+import { validateGetDrivers } from "../middleware/validators.js";
 
 const router = Router();
 
-router.get("/drivers", getDrivers);
+router.get("/drivers", validateGetDrivers, getDrivers);
 
 export default router;

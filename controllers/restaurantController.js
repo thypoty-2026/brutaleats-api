@@ -1,74 +1,37 @@
-// TODO: write the controller functions. See Part 4, endpoints 1-5.
+// Controller functions for restaurants. See Part 4, endpoints 1-5.
+// Request input is already checked by the validators in middleware/validators.js.
 
 //1. GET /api/restaurants-----> list all restaurants with optional filters, sorting, and pagination
 import {restaurantModel} from "../models/Restaurant.js";
-
-const VALID_CATEGORIES = ['khmer', 'chinese', 'fast-food', 'drinks', 'other'];
-const VALID_SORT = ['name', '-name', 'rating', '-rating', 'createdAt', '-createdAt'];
+import { validatedBody, validatedQuery } from "../middleware/validators.js";
 
 export const getRestaurants = async (req, res) => {
-    const { category, isOpen, sort, page = 1, limit = 10 } = req.query;
-    const filter = {};
+    // filter holds only the fields that were sent: category and isOpen
+    const { sort, page, limit, ...filter } = validatedQuery(req);
+    const skip = (page - 1) * limit;
 
-    //1. Validate & apply filters
-    if (category !== undefined) {
-        if (!VALID_CATEGORIES.includes(category)) {
-            return res.status(400).json({ 
-                success: false,
-                error: `Invalid category. Valid categories are: ${VALID_CATEGORIES.join(', ')}` 
-            });
-        }
-        filter.category = category;
-    }
-
-    if (isOpen !== undefined) {
-        if (isOpen !== 'true' && isOpen !== 'false') {
-            return res.status(400).json({ 
-                success: false,
-                error: 'isOpen must be either "true" or "false".'
-            });
-        }
-        filter.isOpen = isOpen === 'true';
-    }
-    //2. Validate sorting
-    let sortOption = '-createdAt'; // default sort: newest first
-    if (sort !== undefined) {
-        if (!VALID_SORT.includes(sort)) {
-            return res.status(400).json({ 
-                success: false,
-                error: `Invalid sort option. Valid sort options are: ${VALID_SORT.join(', ')}` 
-            });
-        }
-        sortOption = sort;
-    }
-
-    //3. Set up pagination options
-    const pageNum = Math.max(1, parseInt(page, 10) || 1);
-    const limitNum = Math.max(1, Math.min(100, parseInt(limit, 10) || 10)); // limit between 1 and 100
-    const skip = (pageNum - 1) * limitNum;
-
-    //4. Query the database
+    //1. Query the database
     const [restaurants, total] = await Promise.all([
-        restaurant.find(filter).sort(sortOption).skip(skip).limit(limitNum),
-        restaurant.countDocuments(filter)
+        restaurantModel.find(filter).sort(sort).skip(skip).limit(limit),
+        restaurantModel.countDocuments(filter)
     ]);
 
-   //5. Return standard response shape
+   //2. Return standard response shape
    res.json({
         success: true,
         data: restaurants,
      pagination: {
-        page: pageNum,
-        limit: limitNum,
+        page,
+        limit,
         total,
-        totalPages: Math.ceil(total / limitNum),
+        totalPages: Math.ceil(total / limit),
      },
     });
 };
 
 //2. GET /api/restaurants/:id-----> get a single restaurant by ID
 export const getRestaurantById = async (req, res) => {
-    const restaurant = await restaurant.findById(req.params.id);
+    const restaurant = await restaurantModel.findById(req.params.id);
 
     if (!restaurant) {
         return res.status(404).json({
@@ -85,15 +48,7 @@ export const getRestaurantById = async (req, res) => {
 
 //3. POST /api/restaurants-----> create a new restaurant
 export const createRestaurant = async (req, res) => {
-    const { name, category, address, phone, isOpen } = req.body || {};
-
-    const newRestaurant = await restaurantModel.create({
-        name,
-        category,
-        address,
-        phone,
-        isOpen,
-    });
+    const newRestaurant = await restaurantModel.create(validatedBody(req));
 
     res.status(201).json({
         success: true,
@@ -103,7 +58,7 @@ export const createRestaurant = async (req, res) => {
 
 //4. PUT /api/restaurants/:id-----> update an existing restaurant by ID
 export const updateRestaurant = async (req, res) => {
-    const { name, category, address, phone, isOpen } = req.body || {};
+    const { name, category, address, phone, isOpen } = validatedBody(req);
 
     const restaurant = await restaurantModel.findByIdAndUpdate(
         req.params.id,
