@@ -169,6 +169,28 @@ export const validateGetDrivers = [
     validate,
 ];
 
+// Driver body. PATCH uses the same rules as POST, but every field is optional
+const driverBody = ({ partial }: { partial: boolean }) => {
+    const required = (chain: ValidationChain) => (partial ? chain.optional() : chain);
+
+    return [
+        required(body('name', 'name is required.'))
+            .isString().bail()
+            .trim()
+            .notEmpty(),
+        required(body('phone', 'phone is required.'))
+            .isString().bail()
+            .trim()
+            .notEmpty(),
+        required(body('vehicle', `Invalid vehicle. Valid vehicles are: ${VEHICLES.join(', ')}`))
+            .isString().bail()
+            .isIn(VEHICLES),
+        booleanBody('isAvailable'),
+    ];
+};
+
+export const validateCreateDriver = [...driverBody({ partial: false }), validate];
+
 // Orders
 const statusMessage = `Invalid status. Valid statuses are: ${ORDER_STATUSES.join(', ')}`;
 
